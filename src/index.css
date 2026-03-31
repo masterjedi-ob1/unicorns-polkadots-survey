@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-upd-purple: #5B2E91;
+  --color-upd-purple-light: #7B4FB3;
+  --color-upd-teal: #5AB9D4;
+  --color-upd-teal-light: #88D4E8;
+  --color-upd-dark: #2D2D2D;
+  --color-upd-muted: #6C757D;
+  --color-upd-bg: #F8F9FA;
+
+  --font-heading: 'Nunito', sans-serif;
+  --font-body: 'Source Sans 3', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-upd-dark);
+  background-color: var(--color-upd-bg);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
+
+/* Screen entrance animation */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.4s ease-out both;
+}
+
+/* Likert scale pop on selection */
+@keyframes scalePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1.1); }
+}
+
+.animate-scale-pop {
+  animation: scalePop 0.25s ease-out;
+}
+
+/* Thank-you sparkle effect (CSS-only) */
+@keyframes sparkle {
+  0% { opacity: 0; transform: translateY(0) scale(0); }
+  50% { opacity: 1; transform: translateY(-20px) scale(1); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.5); }
+}
+
+.sparkle-container {
+  position: relative;
+}
+
+.sparkle-container::before,
+.sparkle-container::after {
+  content: '\2728';
+  position: absolute;
+  font-size: 1.5rem;
+  animation: sparkle 1.5s ease-out infinite;
+  pointer-events: none;
+}
+
+.sparkle-container::before {
+  top: -10px;
+  left: -20px;
+  animation-delay: 0s;
+}
+
+.sparkle-container::after {
+  top: -15px;
+  right: -20px;
+  animation-delay: 0.5s;
+}
+
+/* Score color utilities for admin dashboard */
+.score-green { color: #22c55e; }
+.score-amber { color: #f59e0b; }
+.score-red { color: #ef4444; }
