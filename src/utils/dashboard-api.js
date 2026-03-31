@@ -16,7 +16,7 @@ export async function fetchRawResponses() {
   }
 
   const url = new URL(APPS_SCRIPT_URL);
-  url.searchParams.set('tab', 'survey_responses');
+  url.searchParams.set('tab', 'survey');
 
   const response = await fetch(url.toString(), {
     method: 'GET',
@@ -55,7 +55,7 @@ export function detectDuplicates(rows) {
       if (tB - tA > 60000) break;
 
       // Check matching fields
-      const sameWorkshop = String(a.workshop || '') === String(b.workshop || '');
+      const sameWorkshop = String(a.workshopName || '') === String(b.workshopName || '');
       const sameDate = String(a.workshopDate || '') === String(b.workshopDate || '');
       const sameGender = String(a.gender || '') === String(b.gender || '');
 
@@ -87,7 +87,7 @@ export function computeQuestionStats(rows, workshopFilter = null) {
   let filtered = rows;
   if (workshopFilter) {
     filtered = rows.filter((r) =>
-      String(r.workshop || '').toLowerCase().includes(workshopFilter.toLowerCase())
+      String(r.workshopName || '').toLowerCase().includes(workshopFilter.toLowerCase())
     );
   }
 
@@ -136,12 +136,12 @@ export function enrichComments(rows, workshopFilter = null) {
   let filtered = rows;
   if (workshopFilter) {
     filtered = rows.filter((r) =>
-      String(r.workshop || '').toLowerCase().includes(workshopFilter.toLowerCase())
+      String(r.workshopName || '').toLowerCase().includes(workshopFilter.toLowerCase())
     );
   }
 
   return filtered
-    .filter((r) => r.comment && String(r.comment).trim() !== '')
+    .filter((r) => r.improvement && String(r.improvement).trim() !== '')
     .map((r) => {
       const scores = [];
       for (let q = 1; q <= 9; q++) {
@@ -153,8 +153,8 @@ export function enrichComments(rows, workshopFilter = null) {
         : null;
 
       return {
-        text: String(r.comment),
-        workshop: String(r.workshop || 'Unspecified'),
+        text: String(r.improvement),
+        workshop: String(r.workshopName || 'Unspecified'),
         date: String(r.workshopDate || r.timestamp || '').substring(0, 10),
         avgScore,
         gender: String(r.gender || ''),
@@ -181,7 +181,7 @@ export function computeWorkshopBreakdown(rows) {
 
   const groups = {};
   rows.forEach((r) => {
-    const w = String(r.workshop || 'Unspecified');
+    const w = String(r.workshopName || 'Unspecified');
     const d = String(r.workshopDate || r.timestamp || '').substring(0, 10);
     const key = `${w}|${d}`;
     if (!groups[key]) {

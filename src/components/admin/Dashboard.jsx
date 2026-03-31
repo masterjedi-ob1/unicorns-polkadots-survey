@@ -75,7 +75,7 @@ export function Dashboard() {
   const enrichedComments = enrichComments(rawRows, workshopFilter || null);
   const workshopBreakdown = computeWorkshopBreakdown(
     workshopFilter
-      ? rawRows.filter((r) => String(r.workshop || '').toLowerCase().includes(workshopFilter.toLowerCase()))
+      ? rawRows.filter((r) => String(r.workshopName || '').toLowerCase().includes(workshopFilter.toLowerCase()))
       : rawRows
   );
 
