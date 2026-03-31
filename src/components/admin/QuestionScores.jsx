@@ -1,13 +1,14 @@
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, Cell,
 } from 'recharts';
+import { toBoardLabel } from '../../data/question-labels.js';
 
 export function QuestionScores({ questionAverages }) {
   const data = Object.entries(questionAverages).map(([label, avg]) => {
-    const short = label.replace(/^Q\d+: /, '');
+    const boardLabel = toBoardLabel(label);
     return {
-      name: short.length > 25 ? short.substring(0, 25) + '...' : short,
-      fullLabel: label,
+      name: boardLabel.length > 25 ? boardLabel.substring(0, 25) + '...' : boardLabel,
+      fullLabel: boardLabel,
       avg,
     };
   });
@@ -15,17 +16,17 @@ export function QuestionScores({ questionAverages }) {
   return (
     <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
       <h3 className="text-lg font-bold text-upd-dark font-heading mb-4">
-        Average Scores by Question
+        Average Scores by Outcome Area
       </h3>
       <ResponsiveContainer width="100%" height={360}>
-        <BarChart data={data} layout="vertical" margin={{ left: 120, right: 20, top: 5, bottom: 5 }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 140, right: 20, top: 5, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" domain={[0, 7]} ticks={[1, 2, 3, 4, 5, 6, 7]} />
           <YAxis
             type="category"
             dataKey="name"
-            width={110}
-            tick={{ fontSize: 12, fill: '#6C757D' }}
+            width={130}
+            tick={{ fontSize: 11, fill: '#6C757D' }}
           />
           <Tooltip
             formatter={(value) => [value.toFixed(1), 'Average']}

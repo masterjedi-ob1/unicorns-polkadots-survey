@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import { fetchSummary } from '../../utils/api.js';
+import { fetchRawResponses, detectDuplicates, computeQuestionStats, enrichComments, computeWorkshopBreakdown } from '../../utils/dashboard-api.js';
+import { TabNavigation } from './TabNavigation.jsx';
 import { WorkshopFilter } from './WorkshopFilter.jsx';
 import { ScoreCard } from './ScoreCard.jsx';
 import { QuestionScores } from './QuestionScores.jsx';
 import { WorkshopTrend } from './WorkshopTrend.jsx';
 import { GenderBreakdown } from './GenderBreakdown.jsx';
 import { FirstTimeChart } from './FirstTimeChart.jsx';
-import { ImprovementsList } from './ImprovementsList.jsx';
+import { DuplicateWarning } from './DuplicateWarning.jsx';
+import { GrantSummary } from './GrantSummary.jsx';
+import { ParticipantFeedback } from './ParticipantFeedback.jsx';
 
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Yfn_xUN2pEDJqxMcFGMKz6yybncgUiDjahMOw-XDchA/edit';
 
@@ -25,27 +29,33 @@ const EMPTY_SUMMARY = {
 
 export function Dashboard() {
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
+  const [rawRows, setRawRows] = useState([]);
   const [workshopFilter, setWorkshopFilter] = useState('');
+  const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [duplicateInfo, setDuplicateInfo] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    fetchSummary(workshopFilter || null)
-      .then((res) => {
-        if (!cancelled) {
-          setSummary(res.summary || EMPTY_SUMMARY);
-          setLoading(false);
-        }
+    Promise.all([
+      fetchSummary(workshopFilter || null),
+      fetchRawResponses(),
+    ])
+      .then(([summaryRes, rawData]) => {
+        if (cancelled) return;
+        setSummary(summaryRes.summary || EMPTY_SUMMARY);
+        setRawRows(rawData);
+        setDuplicateInfo(detectDuplicates(rawData));
+        setLoading(false);
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err.message);
-          setLoading(false);
-        }
+        if (cancelled) return;
+        setError(err.message);
+        setLoading(false);
       });
 
     return () => { cancelled = true; };
@@ -60,25 +70,39 @@ export function Dashboard() {
   const avgColor = summary.overallAverage >= 6 ? '#22c55e'
     : summary.overallAverage >= 5 ? '#f59e0b' : '#ef4444';
 
+  // Compute data for Grant Summary and Feedback tabs
+  const questionStats = computeQuestionStats(rawRows, workshopFilter || null);
+  const enrichedComments = enrichComments(rawRows, workshopFilter || null);
+  const workshopBreakdown = computeWorkshopBreakdown(
+    workshopFilter
+      ? rawRows.filter((r) => String(r.workshop || '').toLowerCase().includes(workshopFilter.toLowerCase()))
+      : rawRows
+  );
+
   return (
     <div className="min-h-screen bg-upd-bg">
       {/* Header */}
       <header
-        className="px-6 py-4 shadow-sm border-b-2 border-upd-teal"
+        className="shadow-sm border-b-2 border-upd-teal print:hidden"
         style={{ background: 'linear-gradient(135deg, #5B2E91 0%, #7B4FB3 100%)' }}
       >
-        <div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <img src="/upd-logo.svg" alt="UPD" className="w-10 h-10" />
-            <h1 className="text-xl font-bold text-white font-heading">
-              Workshop Survey Dashboard
-            </h1>
+        <div className="max-w-6xl mx-auto">
+          <div className="px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-3">
+              <img src="/upd-logo.svg" alt="UPD" className="w-10 h-10 print:hidden" />
+              <h1 className="text-xl font-bold text-white font-heading print:hidden">
+                Workshop Survey Dashboard
+              </h1>
+            </div>
+            <div className="print:hidden">
+              <WorkshopFilter
+                workshops={summary.workshops}
+                selected={workshopFilter}
+                onChange={setWorkshopFilter}
+              />
+            </div>
           </div>
-          <WorkshopFilter
-            workshops={summary.workshops}
-            selected={workshopFilter}
-            onChange={setWorkshopFilter}
-          />
+          <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
       </header>
 
@@ -122,67 +146,87 @@ export function Dashboard() {
         )}
 
         {!loading && !error && summary.totalResponses > 0 && (
-          <div className="space-y-6">
-            {/* Score Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <ScoreCard
-                label="Total Responses"
-                value={summary.totalResponses}
-                icon="&#x1F4CB;"
-              />
-              <ScoreCard
-                label="Overall Average"
-                value={summary.overallAverage.toFixed(1)}
-                subtitle="Target: 6.0+"
-                icon="&#x1F3AF;"
-                color={avgColor}
-              />
-              <ScoreCard
-                label="Opt-ins"
-                value={summary.optinCount}
-                subtitle={`${summary.videoInterestCount} video interest`}
-                icon="&#x1F91D;"
-              />
-              <ScoreCard
-                label="First-Time %"
-                value={`${firstTimePct}%`}
-                subtitle={`${ftBreakdown.yes} of ${firstTimeTotal}`}
-                icon="&#x2728;"
-              />
-            </div>
+          <>
+            {/* Overview Tab */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                {/* Duplicate Warning */}
+                <DuplicateWarning duplicateInfo={duplicateInfo} />
 
-            {/* Question Scores */}
-            <QuestionScores questionAverages={summary.questionAverages} />
+                {/* Score Cards */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <ScoreCard
+                    label="Total Responses"
+                    value={summary.totalResponses}
+                    icon="&#x1F4CB;"
+                  />
+                  <ScoreCard
+                    label="Overall Average"
+                    value={summary.overallAverage.toFixed(1)}
+                    subtitle="Target: 6.0+"
+                    icon="&#x1F3AF;"
+                    color={avgColor}
+                  />
+                  <ScoreCard
+                    label="Opt-ins"
+                    value={summary.optinCount}
+                    subtitle={`${summary.videoInterestCount} video interest`}
+                    icon="&#x1F91D;"
+                  />
+                  <ScoreCard
+                    label="First-Time %"
+                    value={`${firstTimePct}%`}
+                    subtitle={`${ftBreakdown.yes} of ${firstTimeTotal}`}
+                    icon="&#x2728;"
+                  />
+                </div>
 
-            {/* Charts Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
-                <WorkshopTrend workshopTrend={summary.workshopTrend} />
+                {/* Question Scores */}
+                <QuestionScores questionAverages={summary.questionAverages} />
+
+                {/* Charts Row */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <div className="lg:col-span-2">
+                    <WorkshopTrend workshopTrend={summary.workshopTrend} />
+                  </div>
+                  <div className="space-y-4">
+                    <GenderBreakdown genderBreakdown={summary.genderBreakdown} />
+                    <FirstTimeChart firstTimeBreakdown={ftBreakdown} />
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-center pb-6 pt-2 border-t border-gray-100">
+                  <a
+                    href={SHEET_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3 px-6 rounded-xl font-medium text-sm
+                      border-2 border-upd-purple text-upd-purple
+                      hover:bg-upd-purple hover:text-white
+                      transition-all duration-200 cursor-pointer"
+                  >
+                    Open Google Sheet
+                  </a>
+                </div>
               </div>
-              <div className="space-y-4">
-                <GenderBreakdown genderBreakdown={summary.genderBreakdown} />
-                <FirstTimeChart firstTimeBreakdown={ftBreakdown} />
-              </div>
-            </div>
+            )}
 
-            {/* Improvements */}
-            <ImprovementsList improvements={summary.improvements} />
+            {/* Grant Summary Tab */}
+            {activeTab === 'grant-summary' && (
+              <GrantSummary
+                questionStats={questionStats}
+                rawRows={rawRows}
+                workshopBreakdown={workshopBreakdown}
+                summary={summary}
+              />
+            )}
 
-            {/* Actions */}
-            <div className="flex justify-center pb-6 pt-2 border-t border-gray-100">
-              <a
-                href={SHEET_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-3 px-6 rounded-xl font-medium text-sm
-                  border-2 border-upd-purple text-upd-purple
-                  hover:bg-upd-purple hover:text-white
-                  transition-all duration-200 cursor-pointer"
-              >
-                Open Google Sheet
-              </a>
-            </div>
-          </div>
+            {/* Participant Feedback Tab */}
+            {activeTab === 'feedback' && (
+              <ParticipantFeedback comments={enrichedComments} />
+            )}
+          </>
         )}
       </main>
     </div>

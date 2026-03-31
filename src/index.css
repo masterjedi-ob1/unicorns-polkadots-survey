@@ -26,8 +26,27 @@ h1, h2, h3, h4 {
 }
 
 @media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
   body {
     background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Ensure cards don't break across pages */
+  .grant-summary-printable > div,
+  .feedback-printable > div {
+    break-inside: avoid;
+  }
+
+  /* Clean print layout */
+  .grant-summary-printable,
+  .feedback-printable {
+    padding: 0;
   }
 }
 
