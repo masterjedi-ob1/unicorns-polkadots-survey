@@ -151,7 +151,7 @@ export function Dashboard() {
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 {/* Duplicate Warning */}
-                <DuplicateWarning duplicateInfo={duplicateInfo} />
+                <DuplicateWarning duplicateInfo={duplicateInfo} totalResponses={summary.totalResponses} rawRows={rawRows} />
 
                 {/* Score Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

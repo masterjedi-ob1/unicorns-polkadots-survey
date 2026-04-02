@@ -28,13 +28,13 @@ export function ContactOptIn({ onSubmit, onSkip }) {
     <div className="flex flex-col min-h-screen px-6 py-10">
       <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full animate-fade-slide-up">
         <h2 className="text-2xl font-bold text-upd-purple mb-2 font-heading text-center">
-          Stay Connected
+          Stay in the Loop!
         </h2>
-        <p className="text-upd-muted mb-1 text-center text-sm">
-          This is completely separate from your survey responses.
-        </p>
-        <p className="text-upd-muted mb-6 text-center text-sm font-medium">
-          Your survey answers remain anonymous.
+        <p className="text-upd-muted mb-6 text-center text-sm">
+          Want to hear about future workshops and events? Add your info below
+          and we'll keep you on our mailing list. This is completely separate
+          from your anonymous survey; your name will never be connected to
+          your responses.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -90,6 +90,10 @@ export function ContactOptIn({ onSubmit, onSkip }) {
                 I'm interested in sharing a video testimonial
               </span>
             </label>
+            <p className="text-xs text-upd-muted mt-2 leading-relaxed">
+              By providing your info, you're joining our workshop mailing list
+              so we can invite you to future events.
+            </p>
           </div>
 
           <button

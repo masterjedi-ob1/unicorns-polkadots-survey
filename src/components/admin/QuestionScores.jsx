@@ -7,7 +7,7 @@ export function QuestionScores({ questionAverages }) {
   const data = Object.entries(questionAverages).map(([label, avg]) => {
     const boardLabel = toBoardLabel(label);
     return {
-      name: boardLabel.length > 25 ? boardLabel.substring(0, 25) + '...' : boardLabel,
+      name: boardLabel.length > 40 ? boardLabel.substring(0, 40) + '...' : boardLabel,
       fullLabel: boardLabel,
       avg,
     };
@@ -19,14 +19,14 @@ export function QuestionScores({ questionAverages }) {
         Average Scores by Outcome Area
       </h3>
       <ResponsiveContainer width="100%" height={360}>
-        <BarChart data={data} layout="vertical" margin={{ left: 140, right: 20, top: 5, bottom: 5 }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 200, right: 20, top: 5, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" domain={[0, 7]} ticks={[1, 2, 3, 4, 5, 6, 7]} />
           <YAxis
             type="category"
             dataKey="name"
-            width={130}
-            tick={{ fontSize: 11, fill: '#6C757D' }}
+            width={190}
+            tick={{ fontSize: 10, fill: '#6C757D' }}
           />
           <Tooltip
             formatter={(value) => [value.toFixed(1), 'Average']}

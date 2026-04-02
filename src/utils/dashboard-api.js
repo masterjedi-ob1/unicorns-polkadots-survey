@@ -28,7 +28,13 @@ export async function fetchRawResponses() {
   }
 
   const result = await response.json();
-  return result.data || [];
+  const rows = result.data || [];
+
+  // Normalize URL-encoded workshop names (e.g. "Art%20Therapy" → "Art Therapy")
+  return rows.map((r) => ({
+    ...r,
+    workshopName: decodeURIComponent(r.workshopName || '').trim(),
+  }));
 }
 
 /**

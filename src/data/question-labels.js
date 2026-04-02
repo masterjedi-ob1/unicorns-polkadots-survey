@@ -5,15 +5,15 @@
  */
 
 export const QUESTION_LABELS = {
-  'Q1: Overall Experience': 'Overall Workshop Experience',
-  'Q2: Motivation': 'Recovery Motivation',
-  'Q3: Positive Impact': 'Positive Recovery Impact',
-  'Q4: Connected to Others': 'Community Connection',
-  'Q5: Reduced Stress/Isolation': 'Stress & Isolation Relief',
-  'Q6: Felt Safe & Welcomed': 'Safety & Belonging',
-  'Q7: Satisfaction': 'Overall Satisfaction',
-  'Q8: More Supported': 'Recovery Support',
-  'Q9: Likely to Recommend': 'Likelihood to Recommend',
+  'Q1: Overall Experience': 'How would you rate your overall experience?',
+  'Q2: Motivation': 'Motivation to continue my recovery journey',
+  'Q3: Positive Impact': 'Positive impact on my recovery',
+  'Q4: Connected to Others': 'Feeling more connected to others in recovery',
+  'Q5: Reduced Stress/Isolation': 'Helped reduce stress, isolation or anxiety',
+  'Q6: Felt Safe & Welcomed': 'Felt safe, respected and welcomed',
+  'Q7: Satisfaction': 'How satisfied were you with this activity?',
+  'Q8: More Supported': 'Feel more supported in my recovery journey',
+  'Q9: Likely to Recommend': 'Likely to recommend U&PD to others in recovery',
 };
 
 /**

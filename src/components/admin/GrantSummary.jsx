@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { toBoardLabel } from '../../data/question-labels.js';
 
 function getRating(avg) {
@@ -38,22 +39,52 @@ export function GrantSummary({ questionStats, rawRows, workshopBreakdown, summar
   const recoveryImpact = Math.round(((q2 + q3 + q8) / 3) * 10) / 10;
   const communityConnection = Math.round(((q4 + q5 + q6) / 3) * 10) / 10;
 
+  const [linkCopied, setLinkCopied] = useState(false);
+
   const handlePrint = () => {
     window.print();
   };
 
+  const handleCopyLink = async () => {
+    try {
+      const url = `${window.location.origin}${window.location.pathname}#/admin?tab=grant-summary`;
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch (err) {
+      console.error('[UPD] Failed to copy link:', err);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Print Button */}
-      <div className="flex justify-end print:hidden">
+      {/* Action Buttons */}
+      <div className="flex gap-3 justify-end print:hidden">
         <button
-          onClick={handlePrint}
-          className="py-2 px-5 rounded-xl text-white font-medium text-sm cursor-pointer
-            shadow hover:shadow-md transition-all"
-          style={{ background: 'linear-gradient(135deg, #5B2E91 0%, #7B4FB3 100%)' }}
+          onClick={handleCopyLink}
+          className={`py-2 px-5 rounded-xl font-medium text-sm cursor-pointer
+            border-2 transition-all duration-200
+            ${linkCopied
+              ? 'border-green-500 text-green-600 bg-green-50'
+              : 'border-upd-purple text-upd-purple hover:bg-upd-purple hover:text-white'
+            }`}
         >
-          Print Grant Summary
+          {linkCopied ? 'Link Copied!' : 'Copy Link'}
         </button>
+        <div className="relative group">
+          <button
+            onClick={handlePrint}
+            className="py-2 px-5 rounded-xl text-white font-medium text-sm cursor-pointer
+              shadow hover:shadow-md transition-all"
+            style={{ background: 'linear-gradient(135deg, #5B2E91 0%, #7B4FB3 100%)' }}
+          >
+            Print / Save as PDF
+          </button>
+          <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-10
+            opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity text-xs text-upd-muted">
+            Use your browser's "Save as PDF" option in the print dialog
+          </div>
+        </div>
       </div>
 
       {/* Printable Content */}
